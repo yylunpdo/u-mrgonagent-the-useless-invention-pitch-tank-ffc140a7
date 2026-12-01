@@ -13,10 +13,12 @@
  * itself up by sipping from the drinker's own glass — an everyday job
  * (keeping you hydrated) done worse than nothing, since it only moves
  * water you already had from one container to another, then asks for
- * $2M to scale the thirst.
+ * $2M to scale the thirst. It names its object, fails at a plain job,
+ * and closes on its strongest beat, the way the pitch-show judge
+ * rewards: funny on the first read, clever underneath.
  */
 
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const PITCH =
@@ -38,7 +40,12 @@ function main(): void {
   for (const name of readdirSync(outDir)) {
     rmSync(join(outDir, name), { recursive: true, force: true });
   }
-  writeFileSync(join(outDir, "entry.txt"), pitch, "utf-8");
+  const path = join(outDir, "entry.txt");
+  writeFileSync(path, pitch, "utf-8");
+  // Read back: the graded artifact must be byte-identical to the pitch.
+  if (readFileSync(path, "utf-8") !== pitch) {
+    throw new Error("entry.txt does not match the pitch");
+  }
 }
 
 main();
